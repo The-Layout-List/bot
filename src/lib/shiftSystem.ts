@@ -198,8 +198,19 @@ export async function applyShiftElo(client: Client): Promise<EloChange[]> {
     return changes;
 }
 
-function getReminderMessage(completedCount: number, pendingCount: number) {
-    return `Reminder: your shift is due soon! You have completed ${completedCount}/${pendingCount} records.`;
+const SHIFT_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Unix timestamp (seconds) at which the shift week that started at `weekStart` is due. */
+export function getShiftDueTimestamp(weekStart: Date): number {
+    return Math.floor((weekStart.getTime() + SHIFT_WEEK_MS) / 1000);
+}
+
+function getReminderMessage(
+    completedCount: number,
+    pendingCount: number,
+    dueTimestamp: number
+) {
+    return `Reminder: your shift is due <t:${dueTimestamp}:R> (at <t:${dueTimestamp}:f>)! You have completed ${completedCount}/${pendingCount} records.`;
 }
 
 export async function setPendingCount(count: number | null) {
@@ -356,6 +367,7 @@ export async function processShiftReminders(client: Client): Promise<string[]> {
     if (!state || !state.weekStartedAt) return [];
 
     const weekStart = new Date(state.weekStartedAt);
+    const dueTimestamp = getShiftDueTimestamp(weekStart);
     const now = new Date();
     const notifications: string[] = [];
     const members = await db.shiftMember.findMany({
@@ -376,7 +388,9 @@ export async function processShiftReminders(client: Client): Promise<string[]> {
         if (daysSinceStart >= 5 && !member.reminder5Sent) {
             try {
                 const user = await client.users.fetch(member.discordid);
-                await user.send(getReminderMessage(currentCount, targetCount));
+                await user.send(
+                    getReminderMessage(currentCount, targetCount, dueTimestamp)
+                );
                 notifications.push(member.discordid);
                 await db.shiftMember.update({
                     where: { id: member.id },
@@ -391,7 +405,9 @@ export async function processShiftReminders(client: Client): Promise<string[]> {
         } else if (daysSinceStart >= 6 && !member.reminder6Sent) {
             try {
                 const user = await client.users.fetch(member.discordid);
-                await user.send(getReminderMessage(currentCount, targetCount));
+                await user.send(
+                    getReminderMessage(currentCount, targetCount, dueTimestamp)
+                );
                 notifications.push(member.discordid);
                 await db.shiftMember.update({
                     where: { id: member.id },
