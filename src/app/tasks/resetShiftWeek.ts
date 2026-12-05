@@ -1,5 +1,9 @@
 import { config } from "../../lib/config";
-import { endShiftWeek, resetShiftWeek } from "../../lib/shiftSystem";
+import {
+    endShiftWeek,
+    getShiftDueTimestamp,
+    resetShiftWeek
+} from "../../lib/shiftSystem";
 import { scheduledTask } from "../../lib/tasks";
 
 const { shiftLogsChannelId, staffGuildId, guildId } = config;
@@ -12,7 +16,7 @@ export default scheduledTask({
         if (!guild) return;
 
         await endShiftWeek(client);
-        const { targetByUser } = await resetShiftWeek(guild);
+        const { targetByUser, weekStart } = await resetShiftWeek(guild);
 
         const shiftlogsChannel = guild.channels.cache.get(shiftLogsChannelId);
         if (shiftlogsChannel && shiftlogsChannel.isSendable()) {
@@ -26,7 +30,7 @@ export default scheduledTask({
                     )
                     .join(
                         "\n"
-                    )}\n\nDue <t:${Math.floor((Date.now() + 7 * 24 * 60 * 60 * 1000) / 1000)}:f>`,
+                    )}\n\nDue <t:${getShiftDueTimestamp(weekStart)}:f>`,
                 allowedMentions: {
                     users: Object.entries(targetByUser)
                         .filter(([, count]) => count > 0)
