@@ -37,6 +37,8 @@ You will then need to create a config file (an example file is provided in `exam
 
 > -   `guildMemberAddID`: If welcome messages are enabled, the channel ID in which to send them.
 
+> -   `voteEmojis`: The ID of the custom emoji to show for each vote option (`strongYes`, `yes`, `neutral`, `no`, `strongNo` and `abstain`). The bot must be in the server the emojis are from. Leave an ID empty to only show the option's label.
+
 After you have created this config file, rename the `.env.example` file to `.env` and edit the values inside:
 
 > -   `TOKEN`: The discord bot private token. If you do not know what a token is and how to set up a discord bot, refer to [this discord.js guide](https://discordjs.guide/preparations/setting-up-a-bot-application.html)

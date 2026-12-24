@@ -193,8 +193,13 @@ model LevelInVoting {
   levelname String?
   submitter String?
   discordid String?
-  yeses     Int?
-  nos       Int?
+  // Number of votes for each option (see VOTE_OPTIONS in src/lib/votes.ts)
+  strongYes Int      @default(0)
+  yes       Int      @default(0)
+  neutral   Int      @default(0)
+  no        Int      @default(0)
+  strongNo  Int      @default(0)
+  abstain   Int      @default(0)
   shared    String?
   paused    Boolean  @default(false)
   createdAt DateTime @default(now())

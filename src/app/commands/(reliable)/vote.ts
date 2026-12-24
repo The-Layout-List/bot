@@ -10,6 +10,7 @@ import { logger } from "../../../lib/logger";
 import isUrlHttp from "is-url-http";
 import { db } from "../../../lib/db";
 import { getTextChannel } from "../../../lib/discord";
+import { NO_VOTES, formatThreadName, formatVotes } from "../../../lib/votes";
 
 const {
     guildId,
@@ -336,7 +337,7 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
         if (raw) message += `\nRaw: ${raw}`;
 
         const thread = await voteChannel.threads.create({
-            name: `${levelname} 0-0`,
+            name: formatThreadName(levelname, NO_VOTES),
             autoArchiveDuration: 1440,
             reason: `New level submission by ${interaction.user.tag}`,
             message: { content: message }
@@ -355,8 +356,7 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
                 levelname: levelname,
                 submitter: interaction.user.id,
                 discordid: thread.id,
-                yeses: 0,
-                nos: 0,
+                ...NO_VOTES,
                 shared: `${interaction.user.id};`,
                 paused: false
             }
@@ -449,7 +449,7 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
         }
 
         return await interaction.editReply(
-            `The vote for _${submission.levelname}_ is currently **${submission.yeses}-${submission.nos}**.`
+            `Current vote for _${submission.levelname}_:\n\n${formatVotes(submission)}`
         );
     } else if (subcommand === "share") {
         const level = await interaction.options.getString("levelname", true);

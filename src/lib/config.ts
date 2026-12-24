@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { VoteType } from "./votes";
 
 export interface ShiftEloConfig {
     /** Elo every staff member starts with */
@@ -65,6 +66,8 @@ export interface BotConfig {
     vacationModeRoleId: string;
 
     shiftElo: ShiftEloConfig;
+    /** Custom emoji ID of each vote option (empty to not show an emoji) */
+    voteEmojis: Record<VoteType, string>;
     queueChannelId: string | null | undefined;
 }
 

@@ -40,6 +40,12 @@ const TABLES = [
     "feedbackMsgs"
 ];
 
+// Columns that have been renamed since the SQLite version (new name -> old name)
+const RENAMED_COLUMNS: Record<string, Record<string, string>> = {
+    // Votes used to be only yes or no, these count as strong votes
+    levelsInVoting: { strongYes: "yeses", strongNo: "nos" }
+};
+
 interface PgColumn {
     column_name: string;
     data_type: string;
@@ -130,9 +136,12 @@ async function main() {
             for (const sourceRow of sourceRows) {
                 const values: Record<string, unknown> = {};
                 for (const column of columns) {
-                    if (column.column_name in sourceRow)
+                    const sourceName =
+                        RENAMED_COLUMNS[table]?.[column.column_name] ??
+                        column.column_name;
+                    if (sourceName in sourceRow)
                         values[column.column_name] = convert(
-                            sourceRow[column.column_name],
+                            sourceRow[sourceName],
                             column
                         );
                 }

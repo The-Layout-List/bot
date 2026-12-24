@@ -6,10 +6,20 @@ import type {
 } from "commandkit";
 import { config, commandGuilds } from "../../../lib/config";
 import { logger } from "../../../lib/logger";
-import { syncLevelsInVoting } from "../../../lib/levelsInVoting";
+import {
+    normalizeThreadName,
+    syncLevelsInVoting
+} from "../../../lib/levelsInVoting";
 import { db } from "../../../lib/db";
+import {
+    NO_VOTES,
+    formatThreadName,
+    parseThreadName
+} from "../../../lib/votes";
 
 const { guildId, debug } = config;
+
+const UNREADABLE_THREAD_NAME = `:x: Couldn't read the vote from the thread name, it should look like \`${formatThreadName("Level name", { ...NO_VOTES, strongYes: 3, no: 1 })}\` (strong yes, yes, neutral, no, strong no, abstain)`;
 
 export const command: CommandData = new SlashCommandBuilder()
     .setName("votemod")
@@ -107,16 +117,14 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
 
         return interaction.editReply(":white_check_mark: Levels cleared!");
     } else if (interaction.options.getSubcommand() === "insert") {
-        const channel = interaction.channel!;
-        const text = channel.name;
-        const matchLevelName = text.match(/^(.*)\s\d+-\d+$/);
-        const user = interaction.options.getUser("submitter", true);
-        const matchYes = text.match(/(\d+)-\d+$/);
-        const matchNo = text.match(/\d+-(\d+)$/);
-        if (!matchLevelName || !matchYes || !matchNo)
+        const channel = interaction.channel;
+        if (!channel?.isThread())
             return await interaction.editReply(
-                ":x: Couldn't read the vote from the thread name"
+                "Bro lock in this isnt a reliable thread"
             );
+        const user = interaction.options.getUser("submitter", true);
+        const parsed = parseThreadName(channel.name);
+        if (!parsed) return await interaction.editReply(UNREADABLE_THREAD_NAME);
 
         let submitter;
         submitter = await db.submitter.findFirst({
@@ -136,26 +144,24 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
 
         await db.levelInVoting.create({
             data: {
-                levelname: matchLevelName[1],
+                levelname: parsed.levelname,
                 submitter: user.id,
                 discordid: channel.id,
-                yeses: parseInt(matchYes[1]),
-                nos: parseInt(matchNo[1]),
+                ...parsed.votes,
                 shared: `${submitter.discordid};`,
                 paused: false
             }
         });
+        await normalizeThreadName(channel);
         await interaction.editReply(":white_check_mark: Vote inserted!");
     } else if (interaction.options.getSubcommand() === "set") {
-        const channel = interaction.channel!;
-        const text = channel.name;
-        const matchLevelName = text.match(/^(.*)\s\d+-\d+$/);
-        const matchYes = text.match(/(\d+)-\d+$/);
-        const matchNo = text.match(/\d+-(\d+)$/);
-        if (!matchLevelName || !matchYes || !matchNo)
+        const channel = interaction.channel;
+        if (!channel?.isThread())
             return await interaction.editReply(
-                ":x: Couldn't read the vote from the thread name"
+                "Bro lock in this isnt a reliable thread"
             );
+        const parsed = parseThreadName(channel.name);
+        if (!parsed) return await interaction.editReply(UNREADABLE_THREAD_NAME);
 
         const level = await db.levelInVoting.findFirst({
             where: { discordid: channel.id }
@@ -168,11 +174,11 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
                 discordid: channel.id
             },
             data: {
-                levelname: matchLevelName[1],
-                yeses: parseInt(matchYes[1]),
-                nos: parseInt(matchNo[1])
+                levelname: parsed.levelname,
+                ...parsed.votes
             }
         });
+        await normalizeThreadName(channel);
         await interaction.editReply(":white_check_mark: Vote updated!");
     } else if (interaction.options.getSubcommand() === "submitban") {
         const user = await interaction.options.getUser("submitter", true);
