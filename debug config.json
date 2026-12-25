@@ -38,7 +38,7 @@
     "reliableThreadID": "1324848402500026428",
     "staffRole": "1320770731985866803",
     "submissionsChannelID": "1328535145455812660",
-    "submissionRole": "1342609332872675388",
+    "submissionRole": "1586037754674942043",
 
     "feedbackChannels": ["1328535145455812660", "1324848639394320464"],
     "feedbackBanID": "1327481553567223919",
@@ -54,6 +54,14 @@
         "missedLoss": 4.5,
         "min": 0,
         "max": 35
+    },
+    "voteEmojis": {
+        "strongYes": "1585705806404386938",
+        "yes": "1585705808207937777",
+        "neutral": "1585705810191974440",
+        "no": "1585705812356243599",
+        "strongNo": "1585705814121914411",
+        "abstain": "1585705816248295605"
     },
     "queueChannelId": null
 }
