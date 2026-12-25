@@ -67,7 +67,7 @@ export function formatVotes(votes: VoteCounts): string {
     return [
         `Approval: **${formatApproval(votes)}**`,
         ...VOTE_TYPES.map(
-            (type) => `**${votes[type]}** - ${formatVoteType(type)}`
+            (type) => `${formatVoteType(type)} - **${votes[type]}**`
         )
     ].join("\n");
 }
