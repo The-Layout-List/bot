@@ -82,7 +82,7 @@ export function formatThreadName(
     levelname: string | null,
     votes: VoteCounts
 ): string {
-    const counts = VOTE_TYPES.filter((type) => EXCLUDED_FROM_THREAD_NAME.includes(type)).map((type) => votes[type]).join("-");
+    const counts = VOTE_TYPES.filter((type) => !EXCLUDED_FROM_THREAD_NAME.includes(type)).map((type) => votes[type]).join("-");
     return `${levelname} ${formatApproval(votes)} (${counts})`;
 }
 
