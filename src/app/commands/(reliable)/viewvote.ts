@@ -18,7 +18,7 @@ export const metadata: CommandMetadata = { guilds: commandGuilds() };
 
 export const chatInput: ChatInputCommand = async ({ interaction }) => {
     if (!interaction.inCachedGuild()) return;
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    await interaction.deferReply();
     const channel = interaction.channel;
 
     // if the current channel is not a thread
