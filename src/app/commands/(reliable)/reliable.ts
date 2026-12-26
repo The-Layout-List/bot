@@ -51,11 +51,6 @@ export const command: CommandData = new SlashCommandBuilder()
             )
     )
     .addSubcommand((subcommand) =>
-        subcommand
-            .setName("viewvote")
-            .setDescription("View a level's current vote")
-    )
-    .addSubcommand((subcommand) =>
         subcommand.setName("accept").setDescription("Accept a level")
     )
     .addSubcommand((subcommand) =>
@@ -201,26 +196,6 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
 
         return await interaction.editReply(
             `Added vote: ${formatVoteType(type)}\n\n${formatVotes(entry)}`
-        );
-    } else if (interaction.options.getSubcommand() === "viewvote") {
-        // if the current channel is not a thread
-        if (!channel?.isThread()) {
-            return await interaction.editReply(
-                "Bro lock in this isnt a reliable thread"
-            );
-        }
-
-        const dbEntry = await db.levelInVoting.findFirst({
-            where: { discordid: channel.id }
-        });
-
-        if (!dbEntry)
-            return await interaction.editReply(
-                ":x: Couldn't find the level in the database!"
-            );
-
-        return await interaction.editReply(
-            `Current vote for _${dbEntry.levelname}_${dbEntry.paused ? " (paused)" : ""}:\n\n${formatVotes(dbEntry)}`
         );
     } else if (
         interaction.options.getSubcommand() === "accept" ||
