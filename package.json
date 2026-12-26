@@ -25,31 +25,31 @@
     "license": "ISC",
     "dependencies": {
         "@commandkit/tasks": "^1.2.6",
-        "@napi-rs/canvas": "^1.0.10",
+        "@napi-rs/canvas": "^1.2.1",
         "@octokit/rest": "20.1.2",
         "@prisma/adapter-pg": "^7.10.1",
         "@prisma/client": "^7.10.1",
         "chartjs-node-canvas": "^5.0.0",
         "commandkit": "^1.2.6",
-        "discord.js": "^14.27.0",
-        "dotenv": "^18.0.5",
+        "discord.js": "^14.29.0",
+        "dotenv": "^18.0.10",
         "exceljs": "^4.4.0",
         "is-url-http": "^2.3.13",
         "log4js": "^6.9.1",
-        "pako": "^3.0.2",
+        "pako": "^3.0.3",
         "pg": "^8.23.1",
-        "simple-git": "^4.0.2"
+        "simple-git": "^4.3.0"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
-        "@types/node": "^24.0.0",
+        "@types/node": "^26.6.12",
         "@types/pg": "^8.15.6",
-        "eslint": "^10.13.0",
-        "globals": "^17.12.0",
-        "prettier": "^3.9.9",
-        "prisma": "^7.10.1",
-        "tsx": "^4.23.15",
-        "typescript": "~6.0.3",
-        "typescript-eslint": "^8.72.1"
+        "eslint": "^10.17.0",
+        "globals": "^17.15.1",
+        "prettier": "^3.10.3",
+        "prisma": "^8.0.1",
+        "tsx": "^4.23.16",
+        "typescript": "~7.1.2",
+        "typescript-eslint": "^8.77.0"
     }
 }
