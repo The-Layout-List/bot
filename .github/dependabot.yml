@@ -12,3 +12,7 @@ updates:
     ignore:
       - dependency-name: "@octokit/rest"
         versions: ["*"] # Use "*" to ignore all versions
+    groups:
+      all-dependencies:
+        patterns:
+          - "*"
