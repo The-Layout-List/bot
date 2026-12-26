@@ -1,4 +1,9 @@
-import type { Client, ThreadChannel } from "discord.js";
+import {
+    DiscordAPIError,
+    RESTJSONErrorCodes,
+    type Client,
+    type ThreadChannel
+} from "discord.js";
 import { config } from "./config";
 import { db } from "./db";
 import { logger } from "./logger";
@@ -7,10 +12,28 @@ import {
     formatThreadName,
     isRenamePending,
     parseThreadName,
-    renameVoteThread
+    renameVoteThread,
+    type VoteCounts
 } from "./votes";
 
 const { guildId } = config;
+
+/**
+ * Updates a voting thread's name to the current format. Archived threads can't
+ * be renamed, so they are reopened in the meantime.
+ */
+async function reformatThread(
+    thread: ThreadChannel,
+    level: VoteCounts & { levelname: string | null }
+): Promise<void> {
+    const { archived } = thread;
+    if (archived) await thread.setArchived(false);
+    try {
+        await renameVoteThread(thread, level, "Updating vote format");
+    } finally {
+        if (archived) await thread.setArchived(true);
+    }
+}
 
 /**
  * Renames a voting thread if its name has valid votes but isn't formatted
@@ -26,11 +49,7 @@ export async function normalizeThreadName(
     const { levelname } = parsed;
     const votes = { ...NO_VOTES, ...parsed.votes };
     if (thread.name === formatThreadName(levelname, votes)) return;
-    await renameVoteThread(
-        thread,
-        { levelname, ...votes },
-        "Updating vote format"
-    );
+    await reformatThread(thread, { levelname, ...votes });
 }
 
 /** Syncs the levels in voting with their threads' names (name and vote) */
@@ -44,10 +63,25 @@ export async function syncLevelsInVoting(client: Client<true>): Promise<void> {
 
     for (const channelID of list) {
         if (!channelID) continue;
-        const channel = guild.channels.cache.get(channelID);
 
-        if (!channel) {
-            // discord channel must not exist anymore, so
+        let channel;
+        try {
+            // Archived threads usually aren't cached, so a thread that isn't
+            // in the cache may still exist
+            channel = await guild.channels.fetch(channelID);
+        } catch (error) {
+            if (
+                !(error instanceof DiscordAPIError) ||
+                error.code !== RESTJSONErrorCodes.UnknownChannel
+            ) {
+                logger.error(
+                    `Scheduled - Error fetching thread ${channelID}, skipping...`,
+                    error
+                );
+                continue;
+            }
+
+            // the thread doesn't exist anymore, so
             // delete it from the database...
             logger.warn(
                 `Scheduled - Deleting reliable entry with ID ${channelID}`
@@ -60,7 +94,7 @@ export async function syncLevelsInVoting(client: Client<true>): Promise<void> {
             continue;
         }
 
-        if (!channel.isThread()) continue;
+        if (!channel?.isThread()) continue;
 
         // A vote was just added, the thread name isn't up to date yet
         if (isRenamePending(channelID)) continue;
@@ -148,18 +182,7 @@ export async function reformatVoteThreads(
                     return;
                 }
 
-                // Archived threads can't be renamed
-                const { archived } = thread;
-                if (archived) await thread.setArchived(false);
-                try {
-                    await renameVoteThread(
-                        thread,
-                        entry,
-                        "Updating vote format"
-                    );
-                } finally {
-                    if (archived) await thread.setArchived(true);
-                }
+                await reformatThread(thread, entry);
                 result.renamed++;
             } catch (error) {
                 logger.error(
