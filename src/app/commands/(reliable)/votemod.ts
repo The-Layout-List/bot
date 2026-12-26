@@ -8,6 +8,7 @@ import { config, commandGuilds } from "../../../lib/config";
 import { logger } from "../../../lib/logger";
 import {
     normalizeThreadName,
+    reformatVoteThreads,
     syncLevelsInVoting
 } from "../../../lib/levelsInVoting";
 import { db } from "../../../lib/db";
@@ -19,7 +20,7 @@ import {
 
 const { guildId, debug } = config;
 
-const UNREADABLE_THREAD_NAME = `:x: Couldn't read the vote from the thread name, it should look like \`${formatThreadName("Level name", { ...NO_VOTES, strongYes: 3, no: 1 })}\` (strong yes, yes, neutral, no, strong no, abstain)`;
+const UNREADABLE_THREAD_NAME = `:x: Couldn't read the vote from the thread name, it should look like \`${formatThreadName("Level name", { ...NO_VOTES, strongYes: 3, no: 1 })}\` (strong yes, yes, neutral, no, strong no)`;
 
 export const command: CommandData = new SlashCommandBuilder()
     .setName("votemod")
@@ -74,6 +75,13 @@ export const command: CommandData = new SlashCommandBuilder()
         subcommand
             .setName("sync")
             .setDescription("Manually update the data for submitted levels")
+    )
+    .addSubcommand((subcommand) =>
+        subcommand
+            .setName("reformat")
+            .setDescription(
+                "Rename all voting threads to the current vote format"
+            )
     )
     .toJSON();
 
@@ -260,5 +268,25 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
     } else if (interaction.options.getSubcommand() === "sync") {
         await syncLevelsInVoting(interaction.client);
         return await interaction.editReply(":white_check_mark:");
+    } else if (interaction.options.getSubcommand() === "reformat") {
+        await interaction.editReply(
+            "Renaming the voting threads, this could take a while..."
+        );
+
+        const { renamed, unchanged, paused, failed } =
+            await reformatVoteThreads(interaction.client);
+
+        const lines = [
+            `:white_check_mark: Renamed **${renamed}** threads (${unchanged} already up to date, ${paused} paused)`
+        ];
+        if (failed.length > 0) {
+            // Not all of them may fit in the message
+            const shown = failed.slice(0, 50).map((id) => `<#${id}>`);
+            if (failed.length > shown.length) shown.push("...");
+            lines.push(
+                `:x: Couldn't rename **${failed.length}** threads: ${shown.join(" ")}`
+            );
+        }
+        return await interaction.editReply(lines.join("\n"));
     }
 };
