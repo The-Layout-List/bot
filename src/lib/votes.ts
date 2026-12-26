@@ -72,39 +72,47 @@ export function formatVotes(votes: VoteCounts): string {
     ].join("\n");
 }
 
-const EXCLUDED_FROM_THREAD_NAME: VoteType[] = ["abstain"];
+/** Votes that can be read from a thread name, which may not have abstains */
+type ThreadNameVotes = Omit<VoteCounts, "abstain"> & { abstain?: number };
 
 /**
- * Name of a level's voting thread, e.g. `Level 71% (3-2-1-0-0-1)`. The counts
- * are in the same order as VOTE_OPTIONS.
+ * Name of a level's voting thread, e.g. `Level 83% (3-2-1-0-0)`. The counts
+ * are in the same order as VOTE_OPTIONS, without the abstains.
  */
 export function formatThreadName(
     levelname: string | null,
     votes: VoteCounts
 ): string {
-    const counts = VOTE_TYPES.filter((type) => !EXCLUDED_FROM_THREAD_NAME.includes(type)).map((type) => votes[type]).join("-");
+    const counts = VOTE_TYPES.filter((type) => type !== "abstain")
+        .map((type) => votes[type])
+        .join("-");
     return `${levelname} ${formatApproval(votes)} (${counts})`;
 }
 
 /**
  * Reads the level name and votes back from a thread name. The percentage is
- * ignored, since it can be worked out from the counts.
+ * ignored, since it can be worked out from the counts. `abstain` is left out of
+ * the votes if it isn't in the name, so that it doesn't overwrite the database.
  *
- * Also accepts the `Level 5-3` format used when votes were only yes or no,
- * which are counted as strong yeses and strong nos.
+ * Also accepts names that end with the number of abstains, and the `Level 5-3`
+ * format used when votes were only yes or no, which are counted as strong yeses
+ * and strong nos.
  */
 export function parseThreadName(
     name: string
-): { levelname: string; votes: VoteCounts } | null {
+): { levelname: string; votes: ThreadNameVotes } | null {
     const match = name.match(
-        /^(.*)\s(?:\d+%|N\/A)\s\((\d+)-(\d+)-(\d+)-(\d+)-(\d+)-(\d+)\)$/
+        /^(.*)\s(?:\d+%|N\/A)\s\((\d+)-(\d+)-(\d+)-(\d+)-(\d+)(?:-(\d+))?\)$/
     );
     if (match) {
-        const votes = { ...NO_VOTES };
-        VOTE_TYPES.forEach((type, i) => {
-            votes[type] = parseInt(match[i + 2]);
-        });
-        return { levelname: match[1], votes };
+        const [strongYes, yes, neutral, no, strongNo] = match
+            .slice(2, 7)
+            .map(Number);
+        const votes = { strongYes, yes, neutral, no, strongNo };
+        return {
+            levelname: match[1],
+            votes: match[7] ? { ...votes, abstain: Number(match[7]) } : votes
+        };
     }
 
     const legacyMatch = name.match(/^(.*)\s(\d+)-(\d+)$/);
