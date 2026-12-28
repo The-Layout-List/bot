@@ -198,6 +198,10 @@ export async function applyShiftElo(client: Client): Promise<EloChange[]> {
     return changes;
 }
 
+/** Announced instead of the shift list when there are no pending records */
+export const NO_SHIFTS_MESSAGE =
+    "There are no pending records right now, so there are no shifts this week. Enjoy the break!";
+
 const SHIFT_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Unix timestamp (seconds) at which the shift week that started at `weekStart` is due. */
