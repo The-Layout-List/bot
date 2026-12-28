@@ -12,6 +12,12 @@ updates:
     ignore:
       - dependency-name: "@octokit/rest"
         versions: ["*"] # Use "*" to ignore all versions
+      # typescript-eslint does not support TypeScript 7 yet
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Prisma 8 removed `prisma generate`; upgrade together with @prisma/client
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
     groups:
       all-dependencies:
         patterns:
