@@ -47,9 +47,9 @@
         "eslint": "^10.17.0",
         "globals": "^17.15.1",
         "prettier": "^3.10.3",
-        "prisma": "^8.0.1",
+        "prisma": "^7.10.1",
         "tsx": "^4.23.16",
-        "typescript": "~7.1.2",
+        "typescript": "~6.0.3",
         "typescript-eslint": "^8.77.0"
     }
 }
