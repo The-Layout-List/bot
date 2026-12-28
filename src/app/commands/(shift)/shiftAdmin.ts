@@ -22,7 +22,8 @@ import {
     formatElo,
     formatStreak,
     setStreak,
-    getShiftHistory
+    getShiftHistory,
+    NO_SHIFTS_MESSAGE
 } from "../../../lib/shiftSystem";
 import { config, commandGuilds } from "../../../lib/config";
 import { db } from "../../../lib/db";
@@ -220,14 +221,17 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
             ?.channels.cache.get(shiftLogsChannelId);
         if (shiftlogsChannel?.isSendable()) {
             await shiftlogsChannel.send({
-                content: `New shifts just dropped!!\n\n${Object.entries(
-                    targetByUser
-                )
-                    .map(
-                        ([userId, count]) =>
-                            `<@${userId}> - **${count} records**`
-                    )
-                    .join("\n")}`,
+                content:
+                    pendingCount === 0
+                        ? NO_SHIFTS_MESSAGE
+                        : `New shifts just dropped!!\n\n${Object.entries(
+                              targetByUser
+                          )
+                              .map(
+                                  ([userId, count]) =>
+                                      `<@${userId}> - **${count} records**`
+                              )
+                              .join("\n")}`,
                 allowedMentions: {
                     users: Object.entries(targetByUser)
                         .filter(([, count]) => count > 0)
